@@ -1,5 +1,5 @@
 server:
-  port: ${SERVER_PORT:8101}
+  port: ${SERVER_PORT:8109}
   servlet:
     context-path: /
 
