@@ -23,11 +23,11 @@ public class AcademyInstructorEntity {
     @Column(name = "id", length = 64)
     private String id;
 
-    @Column(name = "community_id", length = 64, nullable = false)
-    private String communityId;
+    @Column(name = "community_id", nullable = false)
+    private Long communityId;
 
-    @Column(name = "resident_user_id", length = 64, nullable = false)
-    private String residentUserId;
+    @Column(name = "resident_user_id", nullable = false)
+    private Long residentUserId;
 
     @Column(name = "full_name", length = 120, nullable = false)
     private String fullName;
@@ -74,8 +74,8 @@ public class AcademyInstructorEntity {
     @Builder.Default
     private Integer reviewCount = 0;
 
-    @Column(name = "approved_by", length = 64)
-    private String approvedBy;
+    @Column(name = "approved_by")
+    private Long approvedBy;
 
     @Column(name = "approved_at")
     private LocalDateTime approvedAt;

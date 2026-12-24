@@ -30,7 +30,7 @@ public class CourseCurriculumService {
     }
 
     @Transactional(readOnly = true)
-    public List<CourseModuleEntity> getModulesForProgram(Long programId) {
+    public List<CourseModuleEntity> getModulesForProgram(String programId) {
         return moduleRepository.findByProgramIdOrderBySequenceOrderAsc(programId);
     }
 

@@ -18,6 +18,6 @@ public class UploadMaterialRequest {
     private Long fileSizeBytes;
     private String s3StorageKey;
     private String externalUrl;
-    private String uploadedById;
+    private Long uploadedById;
     private String uploadedByName;
 }

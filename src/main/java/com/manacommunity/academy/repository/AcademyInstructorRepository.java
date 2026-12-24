@@ -10,8 +10,8 @@ import java.util.Optional;
 
 @Repository
 public interface AcademyInstructorRepository extends JpaRepository<AcademyInstructorEntity, String> {
-    Optional<AcademyInstructorEntity> findByResidentUserId(String residentUserId);
-    List<AcademyInstructorEntity> findByCommunityIdAndStatus(String communityId, InstructorStatus status);
-    List<AcademyInstructorEntity> findByCommunityId(String communityId);
+    Optional<AcademyInstructorEntity> findByResidentUserId(Long residentUserId);
+    List<AcademyInstructorEntity> findByCommunityIdAndStatus(Long communityId, InstructorStatus status);
+    List<AcademyInstructorEntity> findByCommunityId(Long communityId);
     List<AcademyInstructorEntity> findByStatus(InstructorStatus status);
 }

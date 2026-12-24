@@ -1,5 +1,7 @@
 package com.manacommunity.academy.service;
 
+import com.manacommunity.academy.security.Learner;
+import java.util.Set;
 import com.manacommunity.academy.domain.entity.*;
 import com.manacommunity.academy.domain.enums.EnrollmentStatus;
 import com.manacommunity.academy.domain.enums.ProgramStatus;
@@ -29,16 +31,16 @@ public class AcademyEnrollmentService {
     private final AcademyInstructorRepository instructorRepository;
 
     @Transactional
-    public EnrollmentResponseDto enrollUser(String programId, EnrollProgramRequest req) {
+    public EnrollmentResponseDto enrollUser(String programId, Learner learner, EnrollProgramRequest req) {
         // Concurrency-safe atomic capacity reservation with pessimistic lock
         AcademyProgramEntity program = programRepository.findByIdWithPessimisticLock(programId)
                 .orElseThrow(() -> new IllegalArgumentException("Academy program not found with ID: " + programId));
 
         // Check if user already enrolled
-        Optional<AcademyEnrollmentEntity> existing = enrollmentRepository.findByProgramIdAndUserId(programId, req.getUserId());
+        Optional<AcademyEnrollmentEntity> existing = enrollmentRepository.findByProgramIdAndUserId(programId, learner.userId());
         if (existing.isPresent()) {
             if (existing.get().getStatus() == EnrollmentStatus.CONFIRMED) {
-                log.info("User {} already enrolled in program {}", req.getUserId(), programId);
+                log.info("User {} already enrolled in program {}", learner.userId(), programId);
                 return EnrollmentResponseDto.fromEntity(existing.get());
             } else if (existing.get().getStatus() == EnrollmentStatus.CANCELLED) {
                 // Re-enroll
@@ -82,27 +84,26 @@ public class AcademyEnrollmentService {
                 .id("enroll-" + UUID.randomUUID().toString().substring(0, 8))
                 .programId(program.getId())
                 .programTitle(program.getTitle())
-                .userId(req.getUserId())
-                .userName(req.getUserName())
-                .userEmail(req.getUserEmail())
+                .userId(learner.userId())
+                .userName(learner.name())
+                .userEmail(learner.email())
                 .userPhone(req.getUserPhone())
-                .tower(req.getTower())
-                .flatNumber(req.getFlatNumber())
+                .flatNumber(learner.flatNumber())
                 .seatNumber(newSeatNumber)
                 .status(EnrollmentStatus.CONFIRMED)
-                .amountPaid(req.getAmountPaid() != null ? req.getAmountPaid() : BigDecimal.ZERO)
+                .amountPaid(BigDecimal.ZERO) // nothing here has verified a payment; paymentId is only the reference given
                 .paymentId(req.getPaymentId())
                 .qrPassCode(qrPassCode)
                 .enrolledAt(LocalDateTime.now())
                 .build();
 
         AcademyEnrollmentEntity saved = enrollmentRepository.save(enrollment);
-        log.info("Successfully enrolled user {} in program {} (Seat #{})", req.getUserName(), program.getTitle(), newSeatNumber);
+        log.info("Successfully enrolled user {} in program {} (Seat #{})", learner.userId(), program.getTitle(), newSeatNumber);
         return EnrollmentResponseDto.fromEntity(saved);
     }
 
     @Transactional
-    public void cancelEnrollment(String programId, String userId) {
+    public void cancelEnrollment(String programId, Long userId) {
         AcademyEnrollmentEntity enrollment = enrollmentRepository.findByProgramIdAndUserId(programId, userId)
                 .orElseThrow(() -> new IllegalArgumentException("Enrollment not found for program: " + programId + " and user: " + userId));
 
@@ -131,7 +132,7 @@ public class AcademyEnrollmentService {
     }
 
     @Transactional
-    public AcademyWaitlistEntity joinWaitlist(String programId, String userId, String userName) {
+    public AcademyWaitlistEntity joinWaitlist(String programId, Long userId, String userName) {
         Optional<AcademyWaitlistEntity> existing = waitlistRepository.findByProgramIdAndUserId(programId, userId);
         if (existing.isPresent()) {
             return existing.get();
@@ -157,8 +158,23 @@ public class AcademyEnrollmentService {
     }
 
     @Transactional(readOnly = true)
-    public List<EnrollmentResponseDto> getEnrollmentsForUser(String userId) {
+    public List<EnrollmentResponseDto> getEnrollmentsForUser(Long userId) {
         return enrollmentRepository.findByUserId(userId).stream()
+                .map(EnrollmentResponseDto::fromEntity)
+                .collect(Collectors.toList());
+    }
+
+    /** Only the enrollments in programs of one community. */
+    @Transactional(readOnly = true)
+    public List<EnrollmentResponseDto> getEnrollmentsForUser(Long userId, Long communityId) {
+        List<AcademyEnrollmentEntity> enrollments = enrollmentRepository.findByUserId(userId);
+        Set<String> programIds = programRepository
+                .findAllById(enrollments.stream().map(AcademyEnrollmentEntity::getProgramId).toList()).stream()
+                .filter(program -> communityId.equals(program.getCommunityId()))
+                .map(AcademyProgramEntity::getId)
+                .collect(Collectors.toSet());
+        return enrollments.stream()
+                .filter(enrollment -> programIds.contains(enrollment.getProgramId()))
                 .map(EnrollmentResponseDto::fromEntity)
                 .collect(Collectors.toList());
     }

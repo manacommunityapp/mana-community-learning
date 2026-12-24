@@ -17,7 +17,7 @@ public class CertificateResponseDto {
     private String programId;
     private String programTitle;
     private String instructorName;
-    private String userId;
+    private Long userId;
     private String userName;
     private LocalDate issueDate;
     private String verificationHash;

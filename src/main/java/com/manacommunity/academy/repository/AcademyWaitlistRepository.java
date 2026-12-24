@@ -10,7 +10,7 @@ import java.util.Optional;
 @Repository
 public interface AcademyWaitlistRepository extends JpaRepository<AcademyWaitlistEntity, String> {
     List<AcademyWaitlistEntity> findByProgramIdOrderByPositionAsc(String programId);
-    Optional<AcademyWaitlistEntity> findByProgramIdAndUserId(String programId, String userId);
+    Optional<AcademyWaitlistEntity> findByProgramIdAndUserId(String programId, Long userId);
     Optional<AcademyWaitlistEntity> findFirstByProgramIdAndClaimedFalseOrderByPositionAsc(String programId);
     int countByProgramId(String programId);
 }

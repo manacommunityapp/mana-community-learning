@@ -15,9 +15,6 @@ import java.util.List;
 @Builder
 public class CreateProgramRequest {
 
-    @NotBlank(message = "Community ID is required")
-    private String communityId;
-
     @NotBlank(message = "Instructor ID is required")
     private String instructorId;
 

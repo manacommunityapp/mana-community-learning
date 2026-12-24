@@ -1,5 +1,5 @@
 server:
-  port: ${SERVER_PORT:8101}
+  port: ${SERVER_PORT:8109}
   servlet:
     context-path: /
 
@@ -32,6 +32,12 @@ spring:
   jackson:
     serialization:
       write-dates-as-timestamps: false
+
+app:
+  security:
+    jwt:
+      # Must be the secret the identity service signs with; there is deliberately no default.
+      secret: ${JWT_SECRET}
 
 management:
   endpoints:

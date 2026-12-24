@@ -8,5 +8,5 @@ import java.util.List;
 
 @Repository
 public interface CourseModuleRepository extends JpaRepository<CourseModuleEntity, Long> {
-    List<CourseModuleEntity> findByProgramIdOrderBySequenceOrderAsc(Long programId);
+    List<CourseModuleEntity> findByProgramIdOrderBySequenceOrderAsc(String programId);
 }

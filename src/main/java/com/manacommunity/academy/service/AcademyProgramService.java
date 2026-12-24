@@ -27,7 +27,7 @@ public class AcademyProgramService {
     private final AcademyInstructorRepository instructorRepository;
 
     @Transactional(readOnly = true)
-    public List<ProgramResponseDto> getPrograms(String communityId, String categoryId, LearningType learningType, ProgramStatus status) {
+    public List<ProgramResponseDto> getPrograms(Long communityId, String categoryId, LearningType learningType, ProgramStatus status) {
         List<AcademyProgramEntity> list;
         if (categoryId != null && !categoryId.isBlank()) {
             list = programRepository.findByCommunityIdAndCategoryId(communityId, categoryId);
@@ -52,7 +52,7 @@ public class AcademyProgramService {
     }
 
     @Transactional(readOnly = true)
-    public List<ProgramResponseDto> searchPrograms(String communityId, String query) {
+    public List<ProgramResponseDto> searchPrograms(Long communityId, String query) {
         if (query == null || query.isBlank()) {
             return getPrograms(communityId, null, null, ProgramStatus.PUBLISHED);
         }
@@ -80,7 +80,7 @@ public class AcademyProgramService {
 
         AcademyProgramEntity program = AcademyProgramEntity.builder()
                 .id(programId)
-                .communityId(req.getCommunityId())
+                .communityId(instructor.getCommunityId())
                 .instructorId(instructor.getId())
                 .instructorName(instructor.getFullName())
                 .categoryId(category.getId())

@@ -38,8 +38,8 @@ public class AcademyEnrollmentEntity {
     @Column(name = "program_title", length = 200)
     private String programTitle;
 
-    @Column(name = "user_id", length = 64, nullable = false)
-    private String userId;
+    @Column(name = "user_id", nullable = false)
+    private Long userId;
 
     @Column(name = "user_name", length = 120, nullable = false)
     private String userName;

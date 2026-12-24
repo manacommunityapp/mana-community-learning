@@ -1,5 +1,6 @@
 package com.manacommunity.academy.service;
 
+import com.manacommunity.academy.security.Learner;
 import com.manacommunity.academy.domain.entity.AcademyInstructorEntity;
 import com.manacommunity.academy.domain.entity.AcademyProgramEntity;
 import com.manacommunity.academy.domain.entity.AcademyReviewEntity;
@@ -42,11 +43,11 @@ public class AcademyReviewService {
     }
 
     @Transactional
-    public ReviewResponseDto submitReview(String programId, SubmitReviewRequest req) {
+    public ReviewResponseDto submitReview(String programId, Learner reviewer, SubmitReviewRequest req) {
         AcademyProgramEntity program = programRepository.findById(programId)
                 .orElseThrow(() -> new IllegalArgumentException("Program not found: " + programId));
 
-        Optional<AcademyReviewEntity> existing = reviewRepository.findByProgramIdAndUserId(programId, req.getUserId());
+        Optional<AcademyReviewEntity> existing = reviewRepository.findByProgramIdAndUserId(programId, reviewer.userId());
         AcademyReviewEntity review;
         if (existing.isPresent()) {
             review = existing.get();
@@ -60,8 +61,8 @@ public class AcademyReviewService {
                     .id("rev-" + UUID.randomUUID().toString().substring(0, 8))
                     .programId(programId)
                     .instructorId(program.getInstructorId())
-                    .userId(req.getUserId())
-                    .userName(req.getUserName())
+                    .userId(reviewer.userId())
+                    .userName(reviewer.name())
                     .overallRating(req.getOverallRating())
                     .instructorRating(req.getInstructorRating() != null ? req.getInstructorRating() : req.getOverallRating())
                     .contentRating(req.getContentRating() != null ? req.getContentRating() : req.getOverallRating())

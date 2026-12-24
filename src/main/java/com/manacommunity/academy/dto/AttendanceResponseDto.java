@@ -15,14 +15,14 @@ public class AttendanceResponseDto {
     private String id;
     private String sessionId;
     private String programId;
-    private String userId;
+    private Long userId;
     private String userName;
     private String tower;
     private String flatNumber;
     private AttendanceStatus status;
     private LocalDateTime checkInTime;
     private String checkInMethod;
-    private String markedBy;
+    private Long markedBy;
     private LocalDateTime createdAt;
 
     public static AttendanceResponseDto fromEntity(AcademyAttendanceEntity a) {

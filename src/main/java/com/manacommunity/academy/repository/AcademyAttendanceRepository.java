@@ -11,5 +11,5 @@ import java.util.Optional;
 public interface AcademyAttendanceRepository extends JpaRepository<AcademyAttendanceEntity, String> {
     List<AcademyAttendanceEntity> findBySessionId(String sessionId);
     List<AcademyAttendanceEntity> findByProgramId(String programId);
-    Optional<AcademyAttendanceEntity> findBySessionIdAndUserId(String sessionId, String userId);
+    Optional<AcademyAttendanceEntity> findBySessionIdAndUserId(String sessionId, Long userId);
 }
