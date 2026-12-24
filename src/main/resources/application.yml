@@ -33,6 +33,12 @@ spring:
     serialization:
       write-dates-as-timestamps: false
 
+app:
+  security:
+    jwt:
+      # Must be the secret the identity service signs with; there is deliberately no default.
+      secret: ${JWT_SECRET}
+
 management:
   endpoints:
     web:

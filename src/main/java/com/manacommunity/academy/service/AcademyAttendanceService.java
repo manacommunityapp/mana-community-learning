@@ -1,5 +1,9 @@
 package com.manacommunity.academy.service;
 
+import com.manacommunity.academy.domain.entity.AcademyEnrollmentEntity;
+import com.manacommunity.academy.domain.enums.EnrollmentStatus;
+import com.manacommunity.academy.repository.AcademyEnrollmentRepository;
+import com.manacommunity.academy.security.Learner;
 import com.manacommunity.academy.domain.entity.AcademyAttendanceEntity;
 import com.manacommunity.academy.domain.entity.AcademyProgramSessionEntity;
 import com.manacommunity.academy.domain.enums.AttendanceStatus;
@@ -14,7 +18,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -25,6 +28,7 @@ public class AcademyAttendanceService {
 
     private final AcademyAttendanceRepository attendanceRepository;
     private final AcademyProgramSessionRepository sessionRepository;
+    private final AcademyEnrollmentRepository enrollmentRepository;
 
     @Transactional(readOnly = true)
     public List<AttendanceResponseDto> getSessionAttendance(String sessionId) {
@@ -33,35 +37,56 @@ public class AcademyAttendanceService {
                 .collect(Collectors.toList());
     }
 
+    /** A learner checks themself in, by showing the code displayed at the session. */
     @Transactional
-    public AttendanceResponseDto markAttendance(String sessionId, MarkAttendanceRequest req) {
-        AcademyProgramSessionEntity session = sessionRepository.findById(sessionId)
-                .orElseThrow(() -> new IllegalArgumentException("Session not found with ID: " + sessionId));
-
-        Optional<AcademyAttendanceEntity> existing = attendanceRepository.findBySessionIdAndUserId(sessionId, req.getUserId());
-        if (existing.isPresent()) {
-            AcademyAttendanceEntity att = existing.get();
-            att.setStatus(req.getStatus() != null ? req.getStatus() : AttendanceStatus.PRESENT);
-            att.setCheckInTime(LocalDateTime.now());
-            att.setCheckInMethod(req.getCheckInMethod() != null ? req.getCheckInMethod() : "MANUAL_INSTRUCTOR");
-            att.setMarkedBy(req.getMarkedBy());
-            return AttendanceResponseDto.fromEntity(attendanceRepository.save(att));
+    public AttendanceResponseDto checkIn(String sessionId, Learner learner, String scannedCode) {
+        AcademyProgramSessionEntity session = session(sessionId);
+        if (session.getQrCheckInToken() == null || !session.getQrCheckInToken().equals(scannedCode)) {
+            throw new IllegalArgumentException("Scan the code shown at the session to check in");
         }
+        if (!enrollmentRepository.existsByProgramIdAndUserIdAndStatus(
+                session.getProgram().getId(), learner.userId(), EnrollmentStatus.CONFIRMED)) {
+            throw new IllegalStateException("You are not enrolled in this program");
+        }
+        return record(session, learner.userId(), learner.name(), learner.flatNumber(),
+                AttendanceStatus.PRESENT, "QR_SCAN", learner.userId());
+    }
 
-        AcademyAttendanceEntity att = AcademyAttendanceEntity.builder()
-                .id("att-" + UUID.randomUUID().toString().substring(0, 8))
-                .sessionId(sessionId)
-                .programId(session.getProgram() != null ? session.getProgram().getId() : "prog-unknown")
-                .userId(req.getUserId())
-                .userName(req.getUserName())
-                .tower(req.getTower())
-                .flatNumber(req.getFlatNumber())
-                .status(req.getStatus() != null ? req.getStatus() : AttendanceStatus.PRESENT)
-                .checkInTime(LocalDateTime.now())
-                .checkInMethod(req.getCheckInMethod() != null ? req.getCheckInMethod() : "QR_SCAN")
-                .markedBy(req.getMarkedBy())
-                .build();
+    /** An instructor or manager records someone else's attendance. */
+    @Transactional
+    public AttendanceResponseDto markAttendance(String sessionId, Long markedBy, MarkAttendanceRequest req) {
+        AcademyProgramSessionEntity session = session(sessionId);
+        AcademyEnrollmentEntity enrollment = enrollmentRepository
+                .findByProgramIdAndUserId(session.getProgram().getId(), req.getUserId()).orElse(null);
+        String name = enrollment != null ? enrollment.getUserName() : req.getUserName();
+        return record(session, req.getUserId(),
+                name != null && !name.isBlank() ? name : "Resident " + req.getUserId(),
+                enrollment != null ? enrollment.getFlatNumber() : null,
+                req.getStatus() != null ? req.getStatus() : AttendanceStatus.PRESENT,
+                req.getCheckInMethod() != null ? req.getCheckInMethod() : "MANUAL_INSTRUCTOR",
+                markedBy);
+    }
 
+    private AttendanceResponseDto record(AcademyProgramSessionEntity session, Long userId, String userName,
+                                         String flatNumber, AttendanceStatus status, String method, Long markedBy) {
+        AcademyAttendanceEntity att = attendanceRepository.findBySessionIdAndUserId(session.getId(), userId)
+                .orElseGet(() -> AcademyAttendanceEntity.builder()
+                        .id("att-" + UUID.randomUUID().toString().substring(0, 8))
+                        .sessionId(session.getId())
+                        .programId(session.getProgram().getId())
+                        .userId(userId)
+                        .userName(userName)
+                        .flatNumber(flatNumber)
+                        .build());
+        att.setStatus(status);
+        att.setCheckInTime(LocalDateTime.now());
+        att.setCheckInMethod(method);
+        att.setMarkedBy(markedBy);
         return AttendanceResponseDto.fromEntity(attendanceRepository.save(att));
+    }
+
+    private AcademyProgramSessionEntity session(String sessionId) {
+        return sessionRepository.findById(sessionId)
+                .orElseThrow(() -> new IllegalArgumentException("Session not found with ID: " + sessionId));
     }
 }

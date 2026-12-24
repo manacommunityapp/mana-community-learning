@@ -13,8 +13,8 @@ import java.time.LocalDateTime;
 public class InstructorResponseDto {
 
     private String id;
-    private String communityId;
-    private String residentUserId;
+    private Long communityId;
+    private Long residentUserId;
     private String fullName;
     private String profession;
     private String bio;

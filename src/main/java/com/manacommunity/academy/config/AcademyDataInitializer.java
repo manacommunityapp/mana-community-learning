@@ -1,5 +1,6 @@
 package com.manacommunity.academy.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import com.manacommunity.academy.domain.entity.*;
 import com.manacommunity.academy.domain.enums.*;
 import com.manacommunity.academy.repository.*;
@@ -23,10 +24,20 @@ public class AcademyDataInitializer implements CommandLineRunner {
     private final AcademyInstructorRepository instructorRepository;
     private final AcademyProgramRepository programRepository;
 
+    /** Sample instructors and programs are added only when both ids are configured. */
+    @Value("${academy.demo-data.community-id:#{null}}")
+    private Long demoCommunityId;
+
+    @Value("${academy.demo-data.owner-user-id:#{null}}")
+    private Long demoOwnerUserId;
+
     @Override
     public void run(String... args) {
         if (categoryRepository.count() == 0) {
             seedCategories();
+        }
+        if (demoCommunityId == null || demoOwnerUserId == null) {
+            return;
         }
         if (instructorRepository.count() == 0) {
             seedInstructors();
@@ -55,8 +66,8 @@ public class AcademyDataInitializer implements CommandLineRunner {
     private void seedInstructors() {
         AcademyInstructorEntity sandeep = AcademyInstructorEntity.builder()
                 .id("instr-sandeep")
-                .communityId("comm-mana-1")
-                .residentUserId("user-sandeep")
+                .communityId(demoCommunityId)
+                .residentUserId(demoOwnerUserId)
                 .fullName("Sandeep Patil")
                 .profession("Principal Software Engineer @ CloudTech")
                 .bio("12+ years building distributed cloud microservices. Passionate about mentoring junior developers and teaching Java, Spring Boot, and AWS.")
@@ -75,8 +86,8 @@ public class AcademyDataInitializer implements CommandLineRunner {
 
         AcademyInstructorEntity priya = AcademyInstructorEntity.builder()
                 .id("instr-priya")
-                .communityId("comm-mana-1")
-                .residentUserId("user-priya")
+                .communityId(demoCommunityId)
+                .residentUserId(-1L) // invented people: negative ids match no real user
                 .fullName("Priya Sharma")
                 .profession("Certified Yoga & Mindfulness Instructor (RYS 500)")
                 .bio("Daily morning Hatha & Vinyasa yoga practitioner helping community residents build flexibility, core strength, and mental wellness.")
@@ -95,8 +106,8 @@ public class AcademyDataInitializer implements CommandLineRunner {
 
         AcademyInstructorEntity arjun = AcademyInstructorEntity.builder()
                 .id("instr-arjun")
-                .communityId("comm-mana-1")
-                .residentUserId("user-arjun")
+                .communityId(demoCommunityId)
+                .residentUserId(-2L)
                 .fullName("Arjun Mehta")
                 .profession("FIDE Rated Chess Player & Youth Coach")
                 .bio("Former state champion coaching kids and adults in opening theory, tactical motifs, and endgame calculation.")
@@ -121,7 +132,7 @@ public class AcademyDataInitializer implements CommandLineRunner {
         // Program 1: Java Spring Boot Workshop
         AcademyProgramEntity prog1 = AcademyProgramEntity.builder()
                 .id("prog-springboot-workshop")
-                .communityId("comm-mana-1")
+                .communityId(demoCommunityId)
                 .instructorId("instr-sandeep")
                 .instructorName("Sandeep Patil")
                 .categoryId("cat-tech")
@@ -171,7 +182,7 @@ public class AcademyDataInitializer implements CommandLineRunner {
         // Program 2: Morning Yoga for Flexibility & Core
         AcademyProgramEntity prog2 = AcademyProgramEntity.builder()
                 .id("prog-yoga-morning")
-                .communityId("comm-mana-1")
+                .communityId(demoCommunityId)
                 .instructorId("instr-priya")
                 .instructorName("Priya Sharma")
                 .categoryId("cat-fitness")
@@ -221,7 +232,7 @@ public class AcademyDataInitializer implements CommandLineRunner {
         // Program 3: Chess Strategy for Kids & Beginners
         AcademyProgramEntity prog3 = AcademyProgramEntity.builder()
                 .id("prog-chess-mastery")
-                .communityId("comm-mana-1")
+                .communityId(demoCommunityId)
                 .instructorId("instr-arjun")
                 .instructorName("Arjun Mehta")
                 .categoryId("cat-sports")

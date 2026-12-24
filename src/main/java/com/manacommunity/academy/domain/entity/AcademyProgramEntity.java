@@ -32,8 +32,8 @@ public class AcademyProgramEntity {
     @Column(name = "id", length = 64)
     private String id;
 
-    @Column(name = "community_id", length = 64, nullable = false)
-    private String communityId;
+    @Column(name = "community_id", nullable = false)
+    private Long communityId;
 
     @Column(name = "instructor_id", length = 64, nullable = false)
     private String instructorId;

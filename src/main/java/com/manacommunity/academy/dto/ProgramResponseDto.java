@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 public class ProgramResponseDto {
 
     private String id;
-    private String communityId;
+    private Long communityId;
     private String instructorId;
     private String instructorName;
     private String categoryId;

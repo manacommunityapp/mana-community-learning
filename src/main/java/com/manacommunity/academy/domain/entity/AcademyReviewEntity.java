@@ -36,8 +36,8 @@ public class AcademyReviewEntity {
     @Column(name = "instructor_id", length = 64, nullable = false)
     private String instructorId;
 
-    @Column(name = "user_id", length = 64, nullable = false)
-    private String userId;
+    @Column(name = "user_id", nullable = false)
+    private Long userId;
 
     @Column(name = "user_name", length = 120, nullable = false)
     private String userName;

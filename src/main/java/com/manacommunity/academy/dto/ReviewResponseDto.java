@@ -14,7 +14,7 @@ public class ReviewResponseDto {
     private String id;
     private String programId;
     private String instructorId;
-    private String userId;
+    private Long userId;
     private String userName;
     private Integer overallRating;
     private Integer instructorRating;

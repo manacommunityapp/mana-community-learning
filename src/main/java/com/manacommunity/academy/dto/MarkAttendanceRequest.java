@@ -1,7 +1,6 @@
 package com.manacommunity.academy.dto;
 
 import com.manacommunity.academy.domain.enums.AttendanceStatus;
-import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 
 @Data
@@ -10,14 +9,12 @@ import lombok.*;
 @Builder
 public class MarkAttendanceRequest {
 
-    @NotBlank(message = "User ID is required")
-    private String userId;
+    /** Who attended. Instructors and managers name the learner; leave empty to check yourself in. */
+    private Long userId;
 
     private String userName;
-    private String tower;
-    private String flatNumber;
     private AttendanceStatus status;
     private String checkInMethod; // QR_SCAN, MANUAL_INSTRUCTOR, ADMIN
-    private String markedBy;
+    /** The code shown at the session; needed to check yourself in. */
     private String qrCodeScanned;
 }

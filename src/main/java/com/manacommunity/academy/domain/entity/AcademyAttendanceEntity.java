@@ -33,8 +33,8 @@ public class AcademyAttendanceEntity {
     @Column(name = "program_id", length = 64, nullable = false)
     private String programId;
 
-    @Column(name = "user_id", length = 64, nullable = false)
-    private String userId;
+    @Column(name = "user_id", nullable = false)
+    private Long userId;
 
     @Column(name = "user_name", length = 120, nullable = false)
     private String userName;
@@ -56,8 +56,8 @@ public class AcademyAttendanceEntity {
     @Column(name = "check_in_method", length = 50)
     private String checkInMethod; // QR_SCAN, MANUAL_INSTRUCTOR, ADMIN
 
-    @Column(name = "marked_by", length = 64)
-    private String markedBy;
+    @Column(name = "marked_by")
+    private Long markedBy;
 
     @CreatedDate
     @Column(name = "created_at", updatable = false)

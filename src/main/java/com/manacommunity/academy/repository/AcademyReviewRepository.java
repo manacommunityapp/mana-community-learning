@@ -11,5 +11,5 @@ import java.util.Optional;
 public interface AcademyReviewRepository extends JpaRepository<AcademyReviewEntity, String> {
     List<AcademyReviewEntity> findByProgramId(String programId);
     List<AcademyReviewEntity> findByInstructorId(String instructorId);
-    Optional<AcademyReviewEntity> findByProgramIdAndUserId(String programId, String userId);
+    Optional<AcademyReviewEntity> findByProgramIdAndUserId(String programId, Long userId);
 }

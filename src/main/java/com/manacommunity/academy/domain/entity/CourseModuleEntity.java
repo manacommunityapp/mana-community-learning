@@ -19,8 +19,8 @@ public class CourseModuleEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "program_id", nullable = false)
-    private Long programId;
+    @Column(name = "program_id", length = 64, nullable = false)
+    private String programId;
 
     @Column(nullable = false, length = 150)
     private String title;

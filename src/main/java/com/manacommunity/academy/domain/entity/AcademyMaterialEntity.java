@@ -48,8 +48,8 @@ public class AcademyMaterialEntity {
     @Column(name = "external_url", length = 1000)
     private String externalUrl;
 
-    @Column(name = "uploaded_by_id", length = 64)
-    private String uploadedById;
+    @Column(name = "uploaded_by_id")
+    private Long uploadedById;
 
     @Column(name = "uploaded_by_name", length = 120)
     private String uploadedByName;

@@ -9,7 +9,7 @@ import java.util.Optional;
 
 @Repository
 public interface AcademyCertificateRepository extends JpaRepository<AcademyCertificateEntity, String> {
-    List<AcademyCertificateEntity> findByUserId(String userId);
-    Optional<AcademyCertificateEntity> findByProgramIdAndUserId(String programId, String userId);
+    List<AcademyCertificateEntity> findByUserId(Long userId);
+    Optional<AcademyCertificateEntity> findByProgramIdAndUserId(String programId, Long userId);
     Optional<AcademyCertificateEntity> findByCertificateNumber(String certificateNumber);
 }

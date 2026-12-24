@@ -1,5 +1,6 @@
 package com.manacommunity.academy.service;
 
+import com.manacommunity.academy.security.Learner;
 import com.manacommunity.academy.domain.entity.AcademyInstructorEntity;
 import com.manacommunity.academy.domain.enums.InstructorStatus;
 import com.manacommunity.academy.dto.InstructorApplicationRequest;
@@ -24,21 +25,21 @@ public class AcademyInstructorService {
     private final AcademyInstructorRepository instructorRepository;
 
     @Transactional(readOnly = true)
-    public List<InstructorResponseDto> getApprovedInstructors(String communityId) {
+    public List<InstructorResponseDto> getApprovedInstructors(Long communityId) {
         return instructorRepository.findByCommunityIdAndStatus(communityId, InstructorStatus.APPROVED).stream()
                 .map(InstructorResponseDto::fromEntity)
                 .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
-    public List<InstructorResponseDto> getAllInstructors(String communityId) {
+    public List<InstructorResponseDto> getAllInstructors(Long communityId) {
         return instructorRepository.findByCommunityId(communityId).stream()
                 .map(InstructorResponseDto::fromEntity)
                 .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
-    public Optional<InstructorResponseDto> getInstructorByUserId(String residentUserId) {
+    public Optional<InstructorResponseDto> getInstructorByUserId(Long residentUserId) {
         return instructorRepository.findByResidentUserId(residentUserId)
                 .map(InstructorResponseDto::fromEntity);
     }
@@ -51,8 +52,8 @@ public class AcademyInstructorService {
     }
 
     @Transactional
-    public InstructorResponseDto applyAsInstructor(InstructorApplicationRequest req) {
-        Optional<AcademyInstructorEntity> existing = instructorRepository.findByResidentUserId(req.getResidentUserId());
+    public InstructorResponseDto applyAsInstructor(Learner applicant, InstructorApplicationRequest req) {
+        Optional<AcademyInstructorEntity> existing = instructorRepository.findByResidentUserId(applicant.userId());
         if (existing.isPresent()) {
             AcademyInstructorEntity inst = existing.get();
             inst.setProfession(req.getProfession());
@@ -67,22 +68,20 @@ public class AcademyInstructorService {
 
         AcademyInstructorEntity instructor = AcademyInstructorEntity.builder()
                 .id("instr-" + UUID.randomUUID().toString().substring(0, 8))
-                .communityId(req.getCommunityId())
-                .residentUserId(req.getResidentUserId())
-                .fullName(req.getFullName())
+                .communityId(applicant.communityId())
+                .residentUserId(applicant.userId())
+                .fullName(applicant.name())
                 .profession(req.getProfession())
                 .bio(req.getBio())
                 .profilePicUrl(req.getProfilePicUrl())
-                .tower(req.getTower())
-                .flatNumber(req.getFlatNumber())
+                .flatNumber(applicant.flatNumber())
                 .skills(req.getSkills())
                 .experienceYears(req.getExperienceYears())
-                .status(InstructorStatus.APPROVED) // Auto-approve for verified community demo / admin reviewable
+                .status(InstructorStatus.APPLIED) // a community admin approves it through PATCH /{id}/status
                 .totalSessions(0)
                 .totalLearners(0)
                 .averageRating(5.0)
                 .reviewCount(0)
-                .approvedAt(LocalDateTime.now())
                 .build();
 
         AcademyInstructorEntity saved = instructorRepository.save(instructor);
@@ -91,7 +90,7 @@ public class AcademyInstructorService {
     }
 
     @Transactional
-    public InstructorResponseDto updateStatus(String instructorId, InstructorStatus status, String adminUserId) {
+    public InstructorResponseDto updateStatus(String instructorId, InstructorStatus status, Long adminUserId) {
         AcademyInstructorEntity instructor = instructorRepository.findById(instructorId)
                 .orElseThrow(() -> new IllegalArgumentException("Instructor not found with ID: " + instructorId));
         instructor.setStatus(status);

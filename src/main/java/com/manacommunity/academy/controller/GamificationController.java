@@ -1,5 +1,8 @@
 package com.manacommunity.academy.controller;
 
+import com.manacommunity.common.security.TenantAccessGuard;
+import com.manacommunity.common.user.security.UserPrincipal;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import com.manacommunity.academy.domain.entity.UserGamificationProfile;
 import com.manacommunity.academy.service.GamificationService;
 import lombok.RequiredArgsConstructor;
@@ -18,24 +21,35 @@ public class GamificationController {
 
     @GetMapping("/profile")
     public ResponseEntity<UserGamificationProfile> getProfile(
-            @RequestParam Long communityId,
-            @RequestParam Long userId) {
-        return ResponseEntity.ok(gamificationService.getOrCreateProfile(communityId, userId));
+            @AuthenticationPrincipal UserPrincipal principal,
+            @RequestParam(required = false) Long communityId,
+            @RequestParam(required = false) Long userId) {
+        Long target = TenantAccessGuard.resolveCommunityId(principal, communityId);
+        Long self = TenantAccessGuard.userId(principal);
+        if (userId != null && !userId.equals(self)) {
+            TenantAccessGuard.assertManagerOf(principal, target);
+        }
+        return ResponseEntity.ok(gamificationService.getOrCreateProfile(target, userId != null ? userId : self));
     }
 
     @PostMapping("/award")
     public ResponseEntity<UserGamificationProfile> awardXp(
-            @RequestParam Long communityId,
+            @AuthenticationPrincipal UserPrincipal principal,
+            @RequestParam(required = false) Long communityId,
             @RequestParam Long userId,
             @RequestParam int xp,
             @RequestParam(required = false) String badge) {
-        return ResponseEntity.ok(gamificationService.awardXp(communityId, userId, xp, badge));
+        Long target = TenantAccessGuard.resolveCommunityId(principal, communityId);
+        TenantAccessGuard.assertManagerOf(principal, target);
+        return ResponseEntity.ok(gamificationService.awardXp(target, userId, xp, badge));
     }
 
     @GetMapping("/leaderboard")
     public ResponseEntity<Page<UserGamificationProfile>> getLeaderboard(
-            @RequestParam Long communityId,
+            @AuthenticationPrincipal UserPrincipal principal,
+            @RequestParam(required = false) Long communityId,
             @PageableDefault(size = 20) Pageable pageable) {
-        return ResponseEntity.ok(gamificationService.getLeaderboard(communityId, pageable));
+        return ResponseEntity.ok(gamificationService.getLeaderboard(
+                TenantAccessGuard.resolveCommunityId(principal, communityId), pageable));
     }
 }

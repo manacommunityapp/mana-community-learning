@@ -1,5 +1,8 @@
 package com.manacommunity.academy.controller;
 
+import com.manacommunity.common.security.TenantAccessGuard;
+import com.manacommunity.common.user.security.UserPrincipal;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import com.manacommunity.academy.domain.enums.InstructorStatus;
 import com.manacommunity.academy.domain.enums.ProgramStatus;
 import com.manacommunity.academy.dto.InstructorResponseDto;
@@ -25,10 +28,13 @@ public class AcademyAdminController {
 
     @GetMapping("/dashboard-summary")
     public ResponseEntity<Map<String, Object>> getAdminSummary(
-            @RequestParam(defaultValue = "comm-mana-1") String communityId
+            @AuthenticationPrincipal UserPrincipal principal,
+            @RequestParam(required = false) Long communityId
     ) {
-        List<ProgramResponseDto> allPrograms = programService.getPrograms(communityId, null, null, null);
-        List<InstructorResponseDto> allInstructors = instructorService.getAllInstructors(communityId);
+        Long target = TenantAccessGuard.resolveCommunityId(principal, communityId);
+        TenantAccessGuard.assertManagerOf(principal, target);
+        List<ProgramResponseDto> allPrograms = programService.getPrograms(target, null, null, null);
+        List<InstructorResponseDto> allInstructors = instructorService.getAllInstructors(target);
 
         long totalPrograms = allPrograms.size();
         long publishedPrograms = allPrograms.stream().filter(p -> p.getStatus() == ProgramStatus.PUBLISHED || p.getStatus() == ProgramStatus.REGISTRATION_OPEN).count();
@@ -47,8 +53,11 @@ public class AcademyAdminController {
 
     @GetMapping("/instructors")
     public ResponseEntity<List<InstructorResponseDto>> getAllInstructors(
-            @RequestParam(defaultValue = "comm-mana-1") String communityId
+            @AuthenticationPrincipal UserPrincipal principal,
+            @RequestParam(required = false) Long communityId
     ) {
-        return ResponseEntity.ok(instructorService.getAllInstructors(communityId));
+        Long target = TenantAccessGuard.resolveCommunityId(principal, communityId);
+        TenantAccessGuard.assertManagerOf(principal, target);
+        return ResponseEntity.ok(instructorService.getAllInstructors(target));
     }
 }

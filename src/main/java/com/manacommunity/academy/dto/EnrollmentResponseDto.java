@@ -16,7 +16,7 @@ public class EnrollmentResponseDto {
     private String id;
     private String programId;
     private String programTitle;
-    private String userId;
+    private Long userId;
     private String userName;
     private String userEmail;
     private String userPhone;

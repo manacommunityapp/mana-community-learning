@@ -29,8 +29,8 @@ public class AcademyWaitlistEntity {
     @Column(name = "program_id", length = 64, nullable = false)
     private String programId;
 
-    @Column(name = "user_id", length = 64, nullable = false)
-    private String userId;
+    @Column(name = "user_id", nullable = false)
+    private Long userId;
 
     @Column(name = "user_name", length = 120, nullable = false)
     private String userName;

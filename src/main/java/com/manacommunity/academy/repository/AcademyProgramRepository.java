@@ -20,11 +20,11 @@ public interface AcademyProgramRepository extends JpaRepository<AcademyProgramEn
     @Query("SELECT p FROM AcademyProgramEntity p WHERE p.id = :id")
     Optional<AcademyProgramEntity> findByIdWithPessimisticLock(@Param("id") String id);
 
-    List<AcademyProgramEntity> findByCommunityIdAndStatus(String communityId, ProgramStatus status);
+    List<AcademyProgramEntity> findByCommunityIdAndStatus(Long communityId, ProgramStatus status);
 
-    List<AcademyProgramEntity> findByCommunityId(String communityId);
+    List<AcademyProgramEntity> findByCommunityId(Long communityId);
 
-    List<AcademyProgramEntity> findByCommunityIdAndCategoryId(String communityId, String categoryId);
+    List<AcademyProgramEntity> findByCommunityIdAndCategoryId(Long communityId, String categoryId);
 
     List<AcademyProgramEntity> findByInstructorId(String instructorId);
 
@@ -34,5 +34,5 @@ public interface AcademyProgramRepository extends JpaRepository<AcademyProgramEn
            "(LOWER(p.title) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
            "LOWER(p.tags) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
            "LOWER(p.description) LIKE LOWER(CONCAT('%', :query, '%')))")
-    List<AcademyProgramEntity> searchPrograms(@Param("communityId") String communityId, @Param("query") String query);
+    List<AcademyProgramEntity> searchPrograms(@Param("communityId") Long communityId, @Param("query") String query);
 }
