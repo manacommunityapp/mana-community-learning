@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/v1/academy/admin")
+@RequestMapping({"/api/v1/academy/admin", "/api/academy/admin"})
 @RequiredArgsConstructor
 @CrossOrigin(origins = "*")
 public class AcademyAdminController {

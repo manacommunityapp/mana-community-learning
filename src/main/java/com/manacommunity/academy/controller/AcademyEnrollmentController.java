@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/academy/enrollments")
+@RequestMapping({"/api/v1/academy/enrollments", "/api/academy/enrollments"})
 @RequiredArgsConstructor
 @CrossOrigin(origins = "*")
 public class AcademyEnrollmentController {

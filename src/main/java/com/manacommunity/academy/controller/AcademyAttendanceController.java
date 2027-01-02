@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/academy/sessions")
+@RequestMapping({"/api/v1/academy/sessions", "/api/academy/sessions"})
 @RequiredArgsConstructor
 @CrossOrigin(origins = "*")
 public class AcademyAttendanceController {

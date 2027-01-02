@@ -1,0 +1,88 @@
+package com.manacommunity.academy.education.service;
+
+import com.manacommunity.common.user.security.UserPrincipal;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.*;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class EducationDashboardService {
+    private final JdbcTemplate jdbc;
+    @Autowired(required = false)
+    private ApplicationEventPublisher events;
+
+    /** Cross-community multi-child parent dashboard via SECURITY DEFINER helper (V629). */
+    @Transactional(readOnly = true)
+    public Map<String, Object> parentDashboard(UserPrincipal actor) {
+        long user = user(actor);
+        List<Map<String, Object>> children = jdbc.queryForList(
+                "SELECT * FROM manacommunity.education_parent_dashboard_children(?)", user);
+        List<Map<String, Object>> unread = jdbc.queryForList(
+                "SELECT id,institution_id,notification_type,title,body,reference_type,reference_id,created_at FROM manacommunity.education_user_notifications(?, TRUE, 20)",
+                user);
+        return Map.of("children", children, "unreadNotifications", unread, "unreadCount", unread.size());
+    }
+
+    /** Cross-community student dashboard via SECURITY DEFINER helper (V629). */
+    @Transactional(readOnly = true)
+    public Map<String, Object> studentDashboard(UserPrincipal actor) {
+        long user = user(actor);
+        List<Map<String, Object>> students = jdbc.queryForList(
+                "SELECT * FROM manacommunity.education_student_dashboard_profiles(?)", user);
+        List<Map<String, Object>> inbox = jdbc.queryForList(
+                "SELECT id,institution_id,notification_type,title,body,reference_type,reference_id,created_at FROM manacommunity.education_user_notifications(?, TRUE, 20)",
+                user);
+        return Map.of("students", students, "unreadNotifications", inbox, "unreadCount", inbox.size());
+    }
+
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> inbox(UserPrincipal actor, int limit) {
+        long user = user(actor);
+        int safe = Math.max(1, Math.min(100, limit));
+        return jdbc.queryForList(
+                "SELECT * FROM manacommunity.education_user_notifications(?, FALSE, ?)",
+                user, safe);
+    }
+
+    @Transactional
+    public Map<String, Object> markRead(UserPrincipal actor, long id) {
+        long user = user(actor);
+        List<Map<String, Object>> rows = jdbc.queryForList(
+                "SELECT * FROM manacommunity.education_mark_notification_read(?, ?)", user, id);
+        if (rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Education notification not found");
+        return rows.get(0);
+    }
+
+    /** Persists notifications in-transaction and dispatches external delivery asynchronously AFTER_COMMIT. */
+    @Transactional
+    public int notifyParents(long institution, long community, long student, String type, String title, String body, String refType, Long refId) {
+        List<Long> recipients = jdbc.queryForList(
+                "SELECT DISTINCT guardian_user_id FROM manacommunity.education_student_guardians WHERE institution_id=? AND community_id=? AND student_id=? AND status='ACTIVE' AND portal_access=TRUE",
+                Long.class, institution, community, student);
+        for (Long recipient : recipients) {
+            Long id = jdbc.queryForObject(
+                    "INSERT INTO manacommunity.education_notifications(institution_id,community_id,recipient_user_id,notification_type,title,body,reference_type,reference_id) VALUES (?,?,?,?,?,?,?,?) RETURNING id",
+                    Long.class, institution, community, recipient, type, title, body, refType, refId);
+            if (events != null) {
+                events.publishEvent(new EducationNotificationDeliveryEvent(
+                        id, institution, community, student, recipient, title, body, refType, refId));
+            }
+        }
+        return recipients.size();
+    }
+
+    private long user(UserPrincipal p) {
+        if (p == null || p.getId() == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication required");
+        return p.getId();
+    }
+}
